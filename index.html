@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title> 留言区 </title>
+    <link rel="stylesheet" href="index_styles.css"> <!--将styles.css与stylesheet连接起来-->
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>留言区(ฅ´ω`ฅ)</h3>
+        <div class="guestbook">
+            <textarea id="msgInput" placeholder="写点留言…别写遗书就行"></textarea>
+            <div class="guestbook-actions">
+                <button id="postBtn" type="button">发布留言</button>
+                <button id="clearBtn" type="button">清空留言</button>
+            </div>
+
+            <ul id="msgList" class="msg-list"></ul>
+        </div>
+
+
+        <button onclick="goLinks()">查看常用网页</button>
+        <script>
+            function goLinks() {
+                window.location.href = "link_url.html";
+            }
+
+            // ===== 留言区：数据存取 =====
+            const STORAGE_KEY = "guestbook_messages";
+
+            function loadMessages() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveMessages(messages) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+            }
+
+            // ===== 留言区：渲染 =====
+            const inputEl = document.getElementById("msgInput");
+            const listEl = document.getElementById("msgList");
+            const postBtn = document.getElementById("postBtn");
+            const clearBtn = document.getElementById("clearBtn");
+
+            let messages = loadMessages();
+
+            function fmtTime(d) {
+                const pad = (n) => String(n).padStart(2, "0");
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+            }
+
+            function render() {
+                listEl.innerHTML = "";
+                for (const m of messages) {
+                    const li = document.createElement("li");
+                    li.className = "msg-item";
+
+                    const time = document.createElement("div");
+                    time.className = "msg-time";
+                    time.textContent = m.time;
+
+                    const text = document.createElement("div");
+                    text.className = "msg-text";
+                    text.textContent = m.text;
+
+                    li.appendChild(time);
+                    li.appendChild(text);
+                    listEl.appendChild(li);
+                }
+            }
+
+            // ===== 留言区：事件 =====
+            postBtn.addEventListener("click", () => {
+                const text = inputEl.value.trim();
+                if (!text) {
+                    alert("你留言内容是空的，想糊弄谁呢 (눈_눈)");
+                    return;
+                }
+
+                messages.unshift({
+                    time: fmtTime(new Date()),
+                    text
+                });
+
+                saveMessages(messages);
+                render();
+                inputEl.value = "";
+                inputEl.focus();
+            });
+
+            clearBtn.addEventListener("click", () => {
+                if (confirm("真要清空？你确定不是手滑？")) {
+                    messages = [];
+                    saveMessages(messages);
+                    render();
+                }
+            });
+
+            // 首次加载渲染
+            render();
+        </script>
+
+    </div>
+
+</body>
+
+</html>

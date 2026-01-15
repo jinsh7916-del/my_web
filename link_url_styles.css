@@ -1,0 +1,35 @@
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    color: #bc2828;
+}
+
+h1 {
+    color: black;
+}
+
+p {
+    color: #180404;
+}
+
+a {
+    color: whitesmoke;
+    display: inline-flex;
+
+    padding: 2px 10px;
+    /*填充范围*/
+    border-radius: 60px;
+    /*设置圆角*/
+    background-color: #e9bbbb;
+    text-decoration: none;
+    /*去掉默认的下划线*/
+    font-weight: 600;
+
+    transition: transform 0.2s ease, background-color 1s ease;
+    /*0.2s进行大小变化，1s进行颜色变化*/
+
+}
+
+a:hover {
+    transform: scale(1.1);
+    background-color: #33b5e0;
+}
